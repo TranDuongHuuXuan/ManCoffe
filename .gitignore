@@ -1,0 +1,7 @@
+node_modules/
+.env
+.env.*
+!.env.example
+npm-debug.log*
+# CSS do Tailwind build ra (tạo lại bằng npm run build)
+public/css/app.css

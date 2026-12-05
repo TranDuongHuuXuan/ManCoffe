@@ -1,0 +1,39 @@
+/*
+  File CSS đầu vào của Tailwind CSS v4.
+  Build ra: public/css/app.css  (npm run build:css / npm run dev:css)
+  Không sửa file đầu ra; chỉ sửa file này hoặc thêm class Tailwind vào HTML.
+*/
+
+/* source(none): tắt tự dò file, chỉ quét đúng các file khai báo bằng @source bên dưới. */
+@import "tailwindcss" source(none);
+
+/* Các file có HTML dùng class Tailwind (đường dẫn tính từ thư mục chứa file này). */
+@source "../server.js";
+@source "../views";
+
+/* Thương hiệu Cà Phê Sách Man: bg-espresso, bg-cream, text-ink, bg-gold, font-display... */
+@theme {
+  --color-espresso: #4b2e2b;     /* header, navbar, footer */
+  --color-cream: #fff8f0;        /* nền chính */
+  --color-latte: #f5e6d3;        /* nền phụ */
+  --color-gold: #c9a227;         /* CTA chính (chữ dùng text-ink) */
+  --color-cinnamon: #d2691e;     /* CTA phụ / điểm nhấn (không dùng làm nền cho chữ nhỏ) */
+  --color-ink: #2b1b17;          /* chữ chính */
+  --color-mocha: #8b6f5e;        /* chữ phụ */
+  --color-chart: #8b5a3c;        /* màu dữ liệu biểu đồ (tương phản 5.8:1 trên nền trắng) */
+  --color-hairline: #efe4d6;     /* đường kẻ, viền mảnh */
+
+  --font-display: "Lora", ui-serif, Georgia, serif;
+  --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Màu thương hiệu của quán, dùng như class bình thường: bg-moc-green, text-moc-ink, border-moc-line... */
+@theme {
+  --color-moc-ink: #262c24;
+  --color-moc-muted: #697064;
+  --color-moc-green: #365b46;
+  --color-moc-line: #d9ded3;
+  --color-moc-paper: #fffefa;
+  --color-moc-cream: #f6f3eb;
+  --color-moc-orange: #c6643c;
+}
