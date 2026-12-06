@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#4b2e2b">
-  <title>Thống kê | Cà Phê Sách Man</title>
+  <title>Thống kê | Cà Phê Mận</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,500&display=swap">
@@ -15,47 +15,72 @@
 
   <header class="sticky top-0 z-30 bg-espresso text-cream shadow-sm">
     <div class="mx-auto flex max-w-7xl items-center gap-2 px-4 py-3 sm:gap-3 sm:px-6">
-      <a data-nav href="/" class="flex shrink-0 items-center gap-2.5" aria-label="Cà Phê Sách Man - trang gọi món">
+      <a data-nav href="/" class="flex shrink-0 items-center gap-2.5" aria-label="Cà Phê Mận - trang gọi món">
         <span class="grid size-10 place-items-center rounded-full bg-gold/15 ring-1 ring-gold/40" aria-hidden="true">
           <svg viewBox="0 0 24 24" class="size-6 text-gold" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16.5c3-1.2 6-1.2 9 0 3-1.2 6-1.2 9 0V6.2c-3-1.2-6-1.2-9 0-3-1.2-6-1.2-9 0z"/><path d="M12 6.2v10.3"/><path d="M9 3.2c.6-.6.6-1.2 0-1.8M14.5 3.2c.6-.6.6-1.2 0-1.8"/><path d="M5 20.5h14"/></svg>
         </span>
         <span class="hidden leading-tight min-[400px]:block">
-          <span class="block whitespace-nowrap font-display text-base font-semibold tracking-wide sm:text-lg">Cà Phê Sách Man</span>
+          <span class="block whitespace-nowrap font-display text-base font-semibold tracking-wide sm:text-lg">Cà Phê Mận</span>
           <span class="hidden text-xs text-latte/80 sm:block">Quản lý bán hàng</span>
         </span>
       </a>
       <nav class="ml-auto flex items-center gap-1" aria-label="Điều hướng chính">
-        <a data-nav href="/" class="inline-flex h-11 items-center whitespace-nowrap rounded-lg px-2.5 text-sm sm:px-3 font-medium text-latte/85 transition hover:bg-cream/10 hover:text-cream">Gọi món</a>
-        <a data-nav href="/thong-ke" aria-current="page" class="inline-flex h-11 items-center whitespace-nowrap rounded-lg px-2.5 text-sm sm:px-3 font-semibold text-cream ring-1 ring-cream/25">Thống kê</a>
+        <a data-nav href="/" class="inline-flex h-11 items-center whitespace-nowrap rounded-lg px-2.5 text-sm font-medium text-latte/85 transition hover:bg-cream/10 hover:text-cream sm:px-3">Gọi món</a>
+        <a data-nav href="/thong-ke" aria-current="page" class="inline-flex h-11 items-center whitespace-nowrap rounded-lg px-2.5 text-sm font-semibold text-cream ring-1 ring-cream/25 sm:px-3">Thống kê</a>
       </nav>
     </div>
   </header>
 
   <main class="mx-auto max-w-7xl px-4 pb-12 sm:px-6">
-    <div class="flex flex-wrap items-end justify-between gap-3 pt-6 sm:pt-8">
-      <div>
-        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-cinnamon">Báo cáo trong ngày</p>
-        <h1 class="mt-1 font-display text-3xl font-semibold">Thống kê hôm nay</h1>
-        <p id="report-date" class="mt-1 text-sm text-mocha">Đang tải…</p>
+    <div class="pt-6 sm:pt-8">
+      <p class="text-xs font-semibold uppercase tracking-[0.2em] text-cinnamon">Báo cáo bán hàng</p>
+      <h1 class="mt-1 font-display text-3xl font-semibold">Thống kê</h1>
+    </div>
+
+    <!-- Bộ lọc: một hàng phía trên, áp dụng cho mọi số liệu bên dưới -->
+    <section class="mt-5 flex flex-wrap items-center gap-3" aria-label="Chọn khoảng thời gian">
+      <div class="inline-flex rounded-xl border border-hairline bg-white p-1 shadow-sm" role="radiogroup" aria-label="Xem theo">
+        <button type="button" data-range="day" role="radio" class="h-10 min-w-16 rounded-lg px-4 text-sm font-semibold transition">Ngày</button>
+        <button type="button" data-range="week" role="radio" class="h-10 min-w-16 rounded-lg px-4 text-sm font-semibold transition">Tuần</button>
+        <button type="button" data-range="month" role="radio" class="h-10 min-w-16 rounded-lg px-4 text-sm font-semibold transition">Tháng</button>
       </div>
-      <div class="flex items-center gap-3">
+
+      <div class="flex items-center gap-1 rounded-xl border border-hairline bg-white p-1 shadow-sm">
+        <button id="prev-period" type="button" class="grid size-10 place-items-center rounded-lg text-ink transition hover:bg-latte" aria-label="Kỳ trước">
+          <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+        </button>
+        <label class="relative">
+          <span class="sr-only">Chọn ngày</span>
+          <span id="period-label" class="pointer-events-none flex h-10 min-w-44 items-center justify-center whitespace-nowrap px-2 text-sm font-semibold">…</span>
+          <input id="date-picker" type="date" class="absolute inset-0 size-full cursor-pointer opacity-0" aria-label="Chọn ngày cần xem">
+        </label>
+        <button id="next-period" type="button" class="grid size-10 place-items-center rounded-lg text-ink transition hover:bg-latte disabled:opacity-30 disabled:hover:bg-transparent" aria-label="Kỳ sau">
+          <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+        </button>
+      </div>
+
+      <button id="go-current" type="button" class="h-11 rounded-xl border border-hairline bg-white px-4 text-sm font-semibold shadow-sm transition hover:bg-latte disabled:opacity-40 disabled:hover:bg-white">Kỳ hiện tại</button>
+
+      <div class="ml-auto flex items-center gap-3">
         <span id="updated-at" class="text-xs text-mocha"></span>
         <button id="refresh" type="button" class="inline-flex h-11 items-center gap-2 rounded-xl bg-gold px-4 text-sm font-bold text-ink shadow-sm transition hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-espresso active:translate-y-px disabled:opacity-60">
           <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/></svg>
           Làm mới
         </button>
       </div>
-    </div>
+    </section>
+    <p id="compare-note" class="mt-3 text-sm text-mocha"></p>
 
     <div id="content" class="transition-opacity duration-200">
       <!-- KPI -->
-      <section class="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4" aria-label="Chỉ số tổng quan">
+      <section class="mt-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4" aria-label="Chỉ số tổng quan">
         <article class="col-span-2 rounded-2xl bg-espresso p-5 text-cream shadow-sm lg:col-span-1">
           <div class="flex items-center gap-2 text-sm text-latte/85">
             <svg viewBox="0 0 24 24" class="size-5 text-gold" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9.5v5M18 9.5v5"/></svg>
             Doanh thu
           </div>
           <p id="kpi-revenue" class="mt-3 text-4xl font-bold tracking-tight sm:text-5xl">–</p>
+          <p id="delta-revenue" class="mt-2 min-h-5 text-sm"></p>
         </article>
         <article class="min-w-0 rounded-2xl border border-hairline bg-white p-4 shadow-sm sm:p-5">
           <div class="flex items-center gap-2 text-sm text-mocha">
@@ -63,6 +88,7 @@
             Số đơn
           </div>
           <p id="kpi-orders" class="mt-3 text-3xl font-bold">–</p>
+          <p id="delta-orders" class="mt-2 min-h-5 text-sm"></p>
         </article>
         <article class="min-w-0 rounded-2xl border border-hairline bg-white p-4 shadow-sm sm:p-5">
           <div class="flex items-center gap-2 text-sm text-mocha">
@@ -70,27 +96,29 @@
             Số ly đã bán
           </div>
           <p id="kpi-cups" class="mt-3 text-3xl font-bold">–</p>
+          <p id="delta-cups" class="mt-2 min-h-5 text-sm"></p>
         </article>
-        <article class="col-span-2 rounded-2xl border border-hairline bg-white p-4 shadow-sm sm:p-5 lg:col-span-1">
+        <article class="col-span-2 min-w-0 rounded-2xl border border-hairline bg-white p-4 shadow-sm sm:p-5 lg:col-span-1">
           <div class="flex items-center gap-2 text-sm text-mocha">
             <svg viewBox="0 0 24 24" class="size-5 text-cinnamon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M5 7h14"/><path d="M5 7l-3 7a3.5 3.5 0 0 0 6 0zM19 7l-3 7a3.5 3.5 0 0 0 6 0z"/></svg>
             Giá trị trung bình / đơn
           </div>
           <p id="kpi-average" class="mt-3 text-3xl font-bold">–</p>
+          <p id="delta-average" class="mt-2 min-h-5 text-sm"></p>
         </article>
       </section>
 
-      <!-- Biểu đồ theo giờ -->
+      <!-- Biểu đồ theo thời gian -->
       <section class="mt-6 grid gap-4 lg:grid-cols-2">
         <article class="min-w-0 rounded-2xl border border-hairline bg-white p-4 shadow-sm sm:p-6">
-          <h2 class="font-display text-lg font-semibold">Doanh thu theo giờ</h2>
-          <p class="text-sm text-mocha">Tổng tiền các đơn trong từng khung giờ (giờ Việt Nam)</p>
-          <div class="relative mt-4 h-64"><canvas id="chart-revenue" role="img" aria-label="Biểu đồ cột doanh thu theo giờ; số liệu chi tiết có trong bảng đơn hàng bên dưới"></canvas><p data-empty class="absolute inset-0 hidden place-items-center text-sm text-mocha">Chưa có đơn hàng hôm nay</p></div>
+          <h2 id="title-revenue" class="font-display text-lg font-semibold">Doanh thu theo giờ</h2>
+          <p id="subtitle-revenue" class="text-sm text-mocha">Tổng tiền các đơn trong từng khung giờ</p>
+          <div class="relative mt-4 h-64"><canvas id="chart-revenue" role="img" aria-label="Biểu đồ cột doanh thu theo thời gian; số liệu chi tiết có trong bảng bên dưới"></canvas><p data-empty class="absolute inset-0 hidden place-items-center text-sm text-mocha">Chưa có đơn hàng trong kỳ này</p></div>
         </article>
         <article class="min-w-0 rounded-2xl border border-hairline bg-white p-4 shadow-sm sm:p-6">
-          <h2 class="font-display text-lg font-semibold">Số đơn theo giờ</h2>
-          <p class="text-sm text-mocha">Số đơn được ghi trong từng khung giờ</p>
-          <div class="relative mt-4 h-64"><canvas id="chart-orders" role="img" aria-label="Biểu đồ cột số đơn theo giờ; số liệu chi tiết có trong bảng đơn hàng bên dưới"></canvas><p data-empty class="absolute inset-0 hidden place-items-center text-sm text-mocha">Chưa có đơn hàng hôm nay</p></div>
+          <h2 id="title-orders" class="font-display text-lg font-semibold">Số đơn theo giờ</h2>
+          <p id="subtitle-orders" class="text-sm text-mocha">Số đơn được ghi trong từng khung giờ</p>
+          <div class="relative mt-4 h-64"><canvas id="chart-orders" role="img" aria-label="Biểu đồ cột số đơn theo thời gian; số liệu chi tiết có trong bảng bên dưới"></canvas><p data-empty class="absolute inset-0 hidden place-items-center text-sm text-mocha">Chưa có đơn hàng trong kỳ này</p></div>
         </article>
       </section>
 
@@ -108,6 +136,25 @@
         </article>
       </section>
 
+      <!-- Bảng theo thời gian (chỉ tuần/tháng) -->
+      <section id="period-table-wrap" class="mt-4 hidden">
+        <article class="min-w-0 rounded-2xl border border-hairline bg-white shadow-sm">
+          <div class="p-4 pb-2 sm:p-6 sm:pb-2">
+            <h2 class="font-display text-lg font-semibold">Chi tiết theo ngày</h2>
+            <p class="text-sm text-mocha">Số đơn, số ly và doanh thu từng ngày trong kỳ</p>
+          </div>
+          <div class="max-h-[28rem] overflow-auto px-4 pb-4 sm:px-6 sm:pb-6">
+            <table class="w-full min-w-[420px] text-sm">
+              <thead class="sticky top-0 bg-white"><tr class="border-b border-hairline text-left text-xs uppercase tracking-wider text-mocha">
+                <th class="py-2.5 pr-3 font-semibold">Ngày</th><th class="py-2.5 pr-3 text-right font-semibold">Số đơn</th>
+                <th class="py-2.5 pr-3 text-right font-semibold">Số ly</th><th class="py-2.5 text-right font-semibold">Doanh thu</th>
+              </tr></thead>
+              <tbody id="table-period"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
       <!-- Bảng -->
       <section class="mt-4 grid gap-4 xl:grid-cols-2">
         <article class="min-w-0 rounded-2xl border border-hairline bg-white shadow-sm">
@@ -115,9 +162,9 @@
             <h2 class="font-display text-lg font-semibold">Chi tiết theo món và size</h2>
             <p class="text-sm text-mocha">Sắp xếp theo số ly giảm dần</p>
           </div>
-          <div class="overflow-x-auto px-4 pb-4 sm:px-6 sm:pb-6">
+          <div class="max-h-[28rem] overflow-auto px-4 pb-4 sm:px-6 sm:pb-6">
             <table class="w-full min-w-[420px] text-sm">
-              <thead><tr class="border-b border-hairline text-left text-xs uppercase tracking-wider text-mocha">
+              <thead class="sticky top-0 bg-white"><tr class="border-b border-hairline text-left text-xs uppercase tracking-wider text-mocha">
                 <th class="py-2.5 pr-3 font-semibold">Món</th><th class="py-2.5 pr-3 font-semibold">Size</th>
                 <th class="py-2.5 pr-3 text-right font-semibold">Số ly</th><th class="py-2.5 text-right font-semibold">Doanh thu</th>
               </tr></thead>
@@ -127,13 +174,13 @@
         </article>
         <article class="min-w-0 rounded-2xl border border-hairline bg-white shadow-sm">
           <div class="p-4 pb-2 sm:p-6 sm:pb-2">
-            <h2 class="font-display text-lg font-semibold">Đơn hàng hôm nay</h2>
-            <p class="text-sm text-mocha">Mới nhất ở trên cùng</p>
+            <h2 class="font-display text-lg font-semibold">Đơn hàng</h2>
+            <p id="orders-note" class="text-sm text-mocha">Mới nhất ở trên cùng</p>
           </div>
           <div class="max-h-[28rem] overflow-auto px-4 pb-4 sm:px-6 sm:pb-6">
             <table class="w-full min-w-[420px] text-sm">
               <thead class="sticky top-0 bg-white"><tr class="border-b border-hairline text-left text-xs uppercase tracking-wider text-mocha">
-                <th class="py-2.5 pr-3 font-semibold">Đơn</th><th class="py-2.5 pr-3 font-semibold">Giờ</th>
+                <th class="py-2.5 pr-3 font-semibold">Đơn</th><th class="py-2.5 pr-3 font-semibold">Thời gian</th>
                 <th class="py-2.5 pr-3 font-semibold">Món</th><th class="py-2.5 text-right font-semibold">Tổng</th>
               </tr></thead>
               <tbody id="table-orders"></tbody>
@@ -144,21 +191,50 @@
     </div>
   </main>
 
-  <footer class="bg-espresso py-6 text-center text-xs text-latte/80">Cà Phê Sách Man · Wake up and smell the coffee</footer>
+  <footer class="bg-espresso py-6 text-center text-xs text-latte/80">Cà Phê Mận · Wake up and smell the coffee</footer>
   <div id="toast" role="status" aria-live="polite" class="fixed left-1/2 top-4 z-[60] hidden w-max max-w-[calc(100%-2rem)] -translate-x-1/2 rounded-xl bg-[#9e3f2a] px-4 py-3 text-sm font-medium text-white shadow-lg"></div>
 
   <script>
-    const keyFromUrl = new URLSearchParams(location.search).get('key');
+    const params = new URLSearchParams(location.search);
+    const keyFromUrl = params.get('key');
     const accessKey = keyFromUrl || sessionStorage.getItem('moc-access-key');
     if (keyFromUrl) sessionStorage.setItem('moc-access-key', keyFromUrl);
     if (accessKey) document.querySelectorAll('[data-nav]').forEach(function (link) { link.href = link.getAttribute('href') + '?key=' + encodeURIComponent(accessKey); });
 
     const $ = function (id) { return document.getElementById(id); };
     const number = new Intl.NumberFormat('vi-VN');
-    const COLORS = { bar: '#8b5a3c', barHover: '#4b2e2b', grid: '#efe4d6', tick: '#8b6f5e', ink: '#2b1b17', surface: '#ffffff' };
+    const COLORS = { bar: '#8b5a3c', barHover: '#4b2e2b', grid: '#efe4d6', tick: '#8b6f5e', ink: '#2b1b17' };
+    const WEEKDAYS = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+    const WEEKDAYS_SHORT = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+    const PERIOD_WORD = { day: 'hôm qua', week: 'tuần trước', month: 'tháng trước' };
     const charts = {};
     let menuIndex = null;
+    let state = { range: ['day', 'week', 'month'].includes(params.get('range')) ? params.get('range') : 'day', date: /^\d{4}-\d{2}-\d{2}$/.test(params.get('date') || '') ? params.get('date') : todayString() };
+    let lastStats = null;
+    let requestId = 0;
 
+    // ---------- tiện ích ngày (giờ Việt Nam) ----------
+    function todayString() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); }
+    function parseDate(text) { const p = text.split('-').map(Number); return new Date(Date.UTC(p[0], p[1] - 1, p[2])); }
+    function formatDate(date) { return date.toISOString().slice(0, 10); }
+    function shiftDate(text, range, step) {
+      const date = parseDate(text);
+      if (range === 'day') date.setUTCDate(date.getUTCDate() + step);
+      if (range === 'week') date.setUTCDate(date.getUTCDate() + 7 * step);
+      if (range === 'month') { date.setUTCDate(1); date.setUTCMonth(date.getUTCMonth() + step); }
+      return formatDate(date);
+    }
+    function dm(text) { const p = text.split('-'); return p[2] + '/' + p[1]; }
+    function dmy(text) { const p = text.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
+    function weekday(text) { return parseDate(text).getUTCDay(); }
+    function periodLabel(stats) {
+      if (stats.range === 'day') return (stats.date === todayString() ? 'Hôm nay, ' : WEEKDAYS[weekday(stats.date)] + ', ') + dmy(stats.date);
+      if (stats.range === 'week') return 'Tuần ' + dm(stats.start_date) + ' – ' + dmy(stats.end_date);
+      const p = stats.start_date.split('-');
+      return 'Tháng ' + p[1] + '/' + p[0];
+    }
+
+    // ---------- tiện ích hiển thị ----------
     function formatMoney(value) { return number.format(Math.round(Number(value) || 0)) + 'đ'; }
     function compactMoney(value) {
       const amount = Number(value) || 0;
@@ -173,21 +249,38 @@
       return node;
     }
     function api(path) { return fetch(path, { headers: { 'x-access-key': accessKey || '' } }); }
-    function vietnamHour(iso) { return Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', hour12: false }).format(new Date(iso))) % 24; }
-    function vietnamTime(iso) { return new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit' }).format(new Date(iso)); }
+    function vietnamTime(iso, withDate) {
+      return new Intl.DateTimeFormat('vi-VN', Object.assign({ timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit' }, withDate ? { day: '2-digit', month: '2-digit' } : {})).format(new Date(iso));
+    }
     function showError(message) {
       const toast = $('toast'); toast.textContent = message; toast.classList.remove('hidden');
       setTimeout(function () { toast.classList.add('hidden'); }, 4000);
     }
     function setEmpty(canvasId, isEmpty) {
-      const wrap = $(canvasId).parentElement;
+      const note = $(canvasId).parentElement.querySelector('[data-empty]');
       $(canvasId).classList.toggle('invisible', isEmpty);
-      const note = wrap.querySelector('[data-empty]');
       note.classList.toggle('hidden', !isEmpty);
       note.classList.toggle('grid', isEmpty);
     }
 
-    // Nhãn giá trị ở đầu thanh (chỉ cho biểu đồ món bán chạy).
+    // So sánh với cùng kỳ trước: mũi tên + chữ, không chỉ dựa vào màu.
+    function renderDelta(id, current, previous, onDark) {
+      const node = $(id); node.replaceChildren();
+      if (!previous) {
+        node.className = 'mt-2 min-h-5 text-sm ' + (onDark ? 'text-latte/70' : 'text-mocha');
+        node.textContent = current ? 'Kỳ trước chưa có dữ liệu' : '';
+        return;
+      }
+      const change = (current - previous) / previous;
+      const rounded = Math.round(change * 100);
+      const up = change > 0; const flat = rounded === 0;
+      const tone = flat ? (onDark ? 'text-latte/80' : 'text-mocha') : up ? (onDark ? 'text-[#bfe3b4]' : 'text-[#2f6b3a]') : (onDark ? 'text-[#f6b8a8]' : 'text-[#9e3f2a]');
+      node.className = 'mt-2 flex min-h-5 flex-wrap items-baseline gap-x-1 text-sm ' + tone;
+      node.append(el('span', 'whitespace-nowrap font-semibold', (flat ? '■ ' : up ? '▲ ' : '▼ ') + (flat ? '0%' : Math.abs(rounded) + '%')));
+      node.append(el('span', onDark ? 'text-latte/75' : 'text-mocha', (up ? 'tăng' : flat ? 'bằng' : 'giảm') + ' so với ' + PERIOD_WORD[state.range]));
+    }
+
+    // Nhãn giá trị ở đầu thanh (biểu đồ món bán chạy).
     const endLabels = {
       id: 'endLabels',
       afterDatasetsDraw: function (chart) {
@@ -195,13 +288,10 @@
         const context = chart.ctx; const meta = chart.getDatasetMeta(0);
         context.save();
         context.font = '600 12px Inter, system-ui, sans-serif'; context.fillStyle = COLORS.ink; context.textBaseline = 'middle';
-        meta.data.forEach(function (bar, index) {
-          context.fillText(number.format(chart.data.datasets[0].data[index]) + ' ly', bar.x + 6, bar.y);
-        });
+        meta.data.forEach(function (bar, index) { context.fillText(number.format(chart.data.datasets[0].data[index]) + ' ly', bar.x + 6, bar.y); });
         context.restore();
       },
     };
-
     function baseOptions(valueFormatter, horizontal) {
       const valueAxis = {
         beginAtZero: true, border: { display: false },
@@ -226,44 +316,53 @@
         },
       };
     }
-    function barDataset(values, horizontal) {
-      return {
-        data: values, backgroundColor: COLORS.bar, hoverBackgroundColor: COLORS.barHover,
-        maxBarThickness: 24, borderSkipped: 'start', borderRadius: 4, categoryPercentage: 0.8, barPercentage: 0.9,
-      };
+    function barDataset(values) {
+      return { data: values, backgroundColor: COLORS.bar, hoverBackgroundColor: COLORS.barHover, maxBarThickness: 24, borderSkipped: 'start', borderRadius: 4, categoryPercentage: 0.8, barPercentage: 0.9 };
     }
     function drawChart(id, config) {
       if (charts[id]) { charts[id].data = config.data; charts[id].options = config.options; charts[id].update(); return; }
       charts[id] = new Chart($(id), config);
     }
 
-    function renderHourCharts(orders) {
-      const revenue = new Map(); const count = new Map();
-      orders.forEach(function (order) {
-        const hour = vietnamHour(order.created_at);
-        revenue.set(hour, (revenue.get(hour) || 0) + Number(order.total_price));
-        count.set(hour, (count.get(hour) || 0) + 1);
+    // ---------- các khối số liệu ----------
+    function renderTimeCharts(stats) {
+      let buckets = stats.series;
+      if (stats.range === 'day') { // ngày: hiện 7h–22h, mở rộng nếu có đơn ngoài khung đó
+        const active = buckets.filter(function (b) { return b.orders > 0; }).map(function (b) { return b.hour; });
+        const first = Math.min.apply(null, active.concat([7])); const last = Math.max.apply(null, active.concat([22]));
+        buckets = buckets.filter(function (b) { return b.hour >= first && b.hour <= last; });
+      }
+      const labels = buckets.map(function (b) {
+        if (stats.range === 'day') return b.hour + 'h';
+        if (stats.range === 'week') return WEEKDAYS_SHORT[weekday(b.date)] + ' ' + dm(b.date);
+        return String(Number(b.date.slice(8)));
       });
-      const hours = Array.from(revenue.keys());
-      const first = Math.min.apply(null, hours.concat([7])); const last = Math.max.apply(null, hours.concat([22]));
-      const labels = []; const revenueValues = []; const countValues = [];
-      for (let hour = first; hour <= last; hour += 1) { labels.push(hour + 'h'); revenueValues.push(revenue.get(hour) || 0); countValues.push(count.get(hour) || 0); }
-      const empty = orders.length === 0;
+      const titleFor = function (index) {
+        const b = buckets[index];
+        if (stats.range === 'day') return b.hour + ':00 – ' + b.hour + ':59';
+        return WEEKDAYS[weekday(b.date)] + ', ' + dmy(b.date);
+      };
+      const unit = stats.range === 'day' ? 'giờ' : 'ngày';
+      $('title-revenue').textContent = 'Doanh thu theo ' + unit;
+      $('subtitle-revenue').textContent = 'Tổng tiền các đơn trong từng ' + (stats.range === 'day' ? 'khung giờ (giờ Việt Nam)' : 'ngày');
+      $('title-orders').textContent = 'Số đơn theo ' + unit;
+      $('subtitle-orders').textContent = 'Số đơn được ghi trong từng ' + (stats.range === 'day' ? 'khung giờ' : 'ngày');
+      const empty = stats.total_orders === 0;
       setEmpty('chart-revenue', empty); setEmpty('chart-orders', empty);
 
       const revenueOptions = baseOptions(compactMoney, false);
       revenueOptions.plugins.tooltip.callbacks = {
-        title: function (items) { const hour = parseInt(items[0].label, 10); return hour + ':00 – ' + hour + ':59'; },
-        label: function (item) { return formatMoney(item.raw) + ' · ' + countValues[item.dataIndex] + ' đơn'; },
+        title: function (items) { return titleFor(items[0].dataIndex); },
+        label: function (item) { return formatMoney(item.raw) + ' · ' + buckets[item.dataIndex].orders + ' đơn'; },
       };
-      drawChart('chart-revenue', { type: 'bar', data: { labels: labels, datasets: [barDataset(revenueValues)] }, options: revenueOptions });
+      drawChart('chart-revenue', { type: 'bar', data: { labels: labels, datasets: [barDataset(buckets.map(function (b) { return b.revenue; }))] }, options: revenueOptions });
 
       const ordersOptions = baseOptions(function (value) { return number.format(value); }, false);
       ordersOptions.plugins.tooltip.callbacks = {
-        title: function (items) { const hour = parseInt(items[0].label, 10); return hour + ':00 – ' + hour + ':59'; },
-        label: function (item) { return item.raw + ' đơn'; },
+        title: function (items) { return titleFor(items[0].dataIndex); },
+        label: function (item) { return item.raw + ' đơn · ' + buckets[item.dataIndex].cups + ' ly'; },
       };
-      drawChart('chart-orders', { type: 'bar', data: { labels: labels, datasets: [barDataset(countValues)] }, options: ordersOptions });
+      drawChart('chart-orders', { type: 'bar', data: { labels: labels, datasets: [barDataset(buckets.map(function (b) { return b.orders; }))] }, options: ordersOptions });
     }
 
     function renderTopProducts(rows) {
@@ -278,21 +377,22 @@
       $('top-wrap').style.height = Math.max(180, top.length * 40 + 24) + 'px';
       const options = baseOptions(function (value) { return number.format(value); }, true);
       options.plugins.endLabels = true;
+      options.scales.y.ticks.callback = function (value) {
+        const label = this.getLabelForValue(value);
+        const limit = this.chart.width < 480 ? 14 : 28;
+        return label.length > limit ? label.slice(0, limit - 1).trimEnd() + '…' : label;
+      };
       options.plugins.tooltip.callbacks = {
         title: function (items) { return top[items[0].dataIndex].name; },
         label: function (item) { return item.raw + ' ly · ' + formatMoney(top[item.dataIndex].revenue); },
       };
-      drawChart('chart-top', { type: 'bar', data: { labels: top.map(function (item) { return item.name; }), datasets: [barDataset(top.map(function (item) { return item.cups; }), true)] }, options: options, plugins: [endLabels] });
+      drawChart('chart-top', { type: 'bar', data: { labels: top.map(function (item) { return item.name; }), datasets: [barDataset(top.map(function (item) { return item.cups; }))] }, options: options, plugins: [endLabels] });
     }
 
     function renderCategoryShare(rows) {
-      const list = $('category-share');
-      list.replaceChildren();
+      const list = $('category-share'); list.replaceChildren();
       const totals = new Map();
-      rows.forEach(function (row) {
-        const name = (menuIndex && menuIndex.get(row.product_id)) || 'Khác';
-        totals.set(name, (totals.get(name) || 0) + row.cups);
-      });
+      rows.forEach(function (row) { const name = (menuIndex && menuIndex.get(row.product_id)) || 'Khác'; totals.set(name, (totals.get(name) || 0) + row.cups); });
       const all = Array.from(totals.values()).reduce(function (sum, value) { return sum + value; }, 0);
       if (!all) { list.append(el('li', 'py-10 text-center text-sm text-mocha', 'Chưa có món nào được bán')); return; }
       Array.from(totals.entries()).sort(function (a, b) { return b[1] - a[1]; }).forEach(function (entry) {
@@ -306,17 +406,28 @@
         const track = el('div', 'mt-2 h-2 overflow-hidden rounded-full bg-latte');
         const fill = el('div', 'h-full rounded-full bg-chart');
         fill.style.width = Math.max(share * 100, 1.5) + '%';
-        track.append(fill);
-        item.append(head, track);
-        list.append(item);
+        track.append(fill); item.append(head, track); list.append(item);
       });
     }
 
+    function emptyRow(body, text) { const row = el('tr'); const cell = el('td', 'py-8 text-center text-mocha', text); cell.colSpan = 4; row.append(cell); body.append(row); }
+
     function renderTables(stats) {
-      const productBody = $('table-products'); productBody.replaceChildren();
-      if (!stats.by_product_size.length) {
-        const row = el('tr'); const cell = el('td', 'py-8 text-center text-mocha', 'Chưa có dữ liệu'); cell.colSpan = 4; row.append(cell); productBody.append(row);
+      const periodWrap = $('period-table-wrap');
+      periodWrap.classList.toggle('hidden', stats.range === 'day');
+      if (stats.range !== 'day') {
+        const body = $('table-period'); body.replaceChildren();
+        const today = todayString();
+        stats.series.filter(function (b) { return b.date <= today; }).reverse().forEach(function (b) {
+          const row = el('tr', 'border-b border-hairline last:border-0 hover:bg-cream' + (b.orders ? '' : ' text-mocha'));
+          row.append(el('td', 'py-2.5 pr-3', WEEKDAYS[weekday(b.date)] + ', ' + dmy(b.date)), el('td', 'py-2.5 pr-3 text-right tabular-nums', number.format(b.orders)),
+            el('td', 'py-2.5 pr-3 text-right tabular-nums', number.format(b.cups)), el('td', 'py-2.5 text-right font-semibold tabular-nums', formatMoney(b.revenue)));
+          body.append(row);
+        });
       }
+
+      const productBody = $('table-products'); productBody.replaceChildren();
+      if (!stats.by_product_size.length) emptyRow(productBody, 'Chưa có dữ liệu');
       stats.by_product_size.forEach(function (item) {
         const row = el('tr', 'border-b border-hairline last:border-0 hover:bg-cream');
         row.append(el('td', 'py-2.5 pr-3 font-medium', item.product_name), el('td', 'py-2.5 pr-3', item.size),
@@ -324,19 +435,40 @@
         productBody.append(row);
       });
 
+      const limited = stats.orders_listed_limit && stats.total_orders > stats.orders.length;
+      $('orders-note').textContent = limited ? stats.orders.length + ' đơn mới nhất trên tổng ' + number.format(stats.total_orders) + ' đơn' : 'Mới nhất ở trên cùng';
       const orderBody = $('table-orders'); orderBody.replaceChildren();
-      if (!stats.orders.length) {
-        const row = el('tr'); const cell = el('td', 'py-8 text-center text-mocha', 'Chưa có đơn hàng hôm nay'); cell.colSpan = 4; row.append(cell); orderBody.append(row);
-      }
+      if (!stats.orders.length) emptyRow(orderBody, 'Chưa có đơn hàng trong kỳ này');
       stats.orders.forEach(function (order) {
         const row = el('tr', 'border-b border-hairline align-top last:border-0 hover:bg-cream');
-        const items = (order.order_details || []).map(function (detail) {
-          return (detail.products ? detail.products.name : 'Sản phẩm đã xóa') + ' ' + detail.size + ' × ' + detail.quantity;
-        }).join(', ');
-        row.append(el('td', 'py-2.5 pr-3 font-semibold tabular-nums', '#' + order.id), el('td', 'py-2.5 pr-3 tabular-nums text-mocha', vietnamTime(order.created_at)),
+        const items = (order.order_details || []).map(function (detail) { return (detail.products ? detail.products.name : 'Sản phẩm đã xóa') + ' ' + detail.size + ' × ' + detail.quantity; }).join(', ');
+        row.append(el('td', 'py-2.5 pr-3 font-semibold tabular-nums', '#' + order.id), el('td', 'whitespace-nowrap py-2.5 pr-3 tabular-nums text-mocha', vietnamTime(order.created_at, stats.range !== 'day')),
           el('td', 'py-2.5 pr-3', items), el('td', 'py-2.5 text-right font-semibold tabular-nums', formatMoney(order.total_price)));
         orderBody.append(row);
       });
+    }
+
+    function renderFilters() {
+      document.querySelectorAll('[data-range]').forEach(function (button) {
+        const active = button.dataset.range === state.range;
+        button.setAttribute('aria-checked', String(active));
+        button.className = 'h-10 min-w-16 rounded-lg px-4 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-cinnamon ' + (active ? 'bg-espresso text-cream shadow-sm' : 'text-ink hover:bg-latte');
+      });
+      const today = todayString();
+      $('date-picker').value = state.date;
+      $('date-picker').max = today;
+      // Không cho đi tới kỳ tương lai.
+      $('next-period').disabled = periodContains(today) || state.date > today;
+      $('go-current').disabled = periodContains(today);
+      const url = new URL(location.href);
+      url.searchParams.set('range', state.range); url.searchParams.set('date', state.date);
+      history.replaceState(null, '', url);
+    }
+    function periodContains(day) {
+      if (state.range === 'day') return state.date === day;
+      if (state.range === 'month') return state.date.slice(0, 7) === day.slice(0, 7);
+      const monday = function (text) { const d = parseDate(text); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); return formatDate(d); };
+      return monday(state.date) === monday(day);
     }
 
     async function loadMenuIndex() {
@@ -349,38 +481,57 @@
     }
 
     async function load() {
-      const button = $('refresh');
-      button.disabled = true;
+      const current = ++requestId;
+      renderFilters();
+      $('refresh').disabled = true;
       $('content').classList.add('opacity-60');
       try {
         if (!accessKey) throw new Error('Thiếu key truy cập. Mở đường dẫn quán được cấp.');
         await loadMenuIndex().catch(function () { menuIndex = null; });
-        const response = await api('/stats');
+        const response = await api('/stats?range=' + state.range + '&date=' + state.date);
         const stats = await response.json();
         if (!response.ok) throw new Error(stats.error || 'Không tải được số liệu.');
-        const parts = stats.date.split('-');
-        $('report-date').textContent = 'Ngày ' + parts[2] + '/' + parts[1] + '/' + parts[0] + ' · giờ Việt Nam';
+        if (current !== requestId) return; // đã có yêu cầu mới hơn
+        lastStats = stats;
+        $('period-label').textContent = periodLabel(stats);
+        const previous = stats.previous;
+        $('compare-note').textContent = 'So sánh với ' + (previous.partial ? 'cùng khoảng thời gian của ' : '') + PERIOD_WORD[stats.range]
+          + ' (' + (previous.start_date === previous.end_date ? dmy(previous.start_date) : dm(previous.start_date) + ' – ' + dmy(previous.end_date)) + ')'
+          + (previous.partial && stats.range === 'day' ? ', tính tới giờ hiện tại' : '') + '.';
         $('kpi-revenue').textContent = formatMoney(stats.total_revenue);
         $('kpi-orders').textContent = number.format(stats.total_orders);
         $('kpi-cups').textContent = number.format(stats.total_cups);
         $('kpi-average').textContent = stats.total_orders ? formatMoney(stats.total_revenue / stats.total_orders) : '–';
-        if (window.Chart) {
-          renderHourCharts(stats.orders);
-          renderTopProducts(stats.by_product_size);
-        }
+        renderDelta('delta-revenue', stats.total_revenue, previous.total_revenue, true);
+        renderDelta('delta-orders', stats.total_orders, previous.total_orders, false);
+        renderDelta('delta-cups', stats.total_cups, previous.total_cups, false);
+        renderDelta('delta-average', stats.total_orders ? stats.total_revenue / stats.total_orders : 0, previous.total_orders ? previous.total_revenue / previous.total_orders : 0, false);
+        if (window.Chart) { renderTimeCharts(stats); renderTopProducts(stats.by_product_size); }
         renderCategoryShare(stats.by_product_size);
         renderTables(stats);
         $('updated-at').textContent = 'Cập nhật ' + new Intl.DateTimeFormat('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(new Date());
       } catch (error) {
-        showError(error instanceof TypeError ? 'Mất kết nối mạng, chưa tải được số liệu.' : (error.message || 'Không tải được số liệu.'));
+        if (current === requestId) showError(error instanceof TypeError ? 'Mất kết nối mạng, chưa tải được số liệu.' : (error.message || 'Không tải được số liệu.'));
       } finally {
-        button.disabled = false;
-        $('content').classList.remove('opacity-60');
+        if (current === requestId) { $('refresh').disabled = false; $('content').classList.remove('opacity-60'); }
       }
     }
 
+    document.querySelectorAll('[data-range]').forEach(function (button) {
+      button.addEventListener('click', function () { if (state.range !== button.dataset.range) { state.range = button.dataset.range; load(); } });
+    });
+    $('prev-period').addEventListener('click', function () { state.date = shiftDate(state.date, state.range, -1); load(); });
+    $('next-period').addEventListener('click', function () {
+      const next = shiftDate(state.date, state.range, 1); const today = todayString();
+      state.date = next > today ? today : next; load();
+    });
+    $('go-current').addEventListener('click', function () { state.date = todayString(); load(); });
+    $('date-picker').addEventListener('change', function (event) { if (event.target.value) { state.date = event.target.value; load(); } });
     $('refresh').addEventListener('click', load);
-    window.addEventListener('load', function () { load(); setInterval(function () { if (!document.hidden) load(); }, 60000); });
+    window.addEventListener('load', function () {
+      load();
+      setInterval(function () { if (!document.hidden && lastStats && lastStats.is_current) load(); }, 60000);
+    });
   </script>
 </body>
 </html>
