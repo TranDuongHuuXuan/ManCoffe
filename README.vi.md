@@ -36,7 +36,7 @@ Các biến cần có:
 | `REPORT_TO` | Email chủ quán nhận báo cáo |
 | `PORT` | Port local; Render tự cấp |
 
-Trang gọi món: `http://localhost:3000/?key=YOUR_ACCESS_KEY`. Trang thống kê hôm nay (biểu đồ, bảng): `http://localhost:3000/thong-ke?key=YOUR_ACCESS_KEY`. Giao diện hai trang nằm trong `views/order.html` và `views/dashboard.html`. API gồm `GET /menu`, `POST /order`, `GET /stats`, và `GET /health`; mọi route đều yêu cầu key qua query `key` hoặc header `x-access-key`. `/stats` chỉ trả số liệu hôm nay theo UTC+7, gồm tổng quan, gộp theo sản phẩm/size và đơn có chi tiết.
+Trang gọi món: `http://localhost:3000/?key=YOUR_ACCESS_KEY`. Trang thống kê hôm nay (biểu đồ, bảng): `http://localhost:3000/thong-ke?key=YOUR_ACCESS_KEY`. Giao diện hai trang nằm trong `views/order.html` và `views/dashboard.html`. API gồm `GET /menu`, `POST /order`, `GET /stats`, và `GET /health`; mọi route đều yêu cầu key qua query `key` hoặc header `x-access-key`. `/stats` mặc định trả số liệu hôm nay theo UTC+7 (tổng quan, gộp theo sản phẩm/size, đơn có chi tiết); thêm `?range=day|week|month&date=YYYY-MM-DD` để xem theo ngày, tuần (Thứ Hai – Chủ nhật) hoặc tháng chứa ngày đó, kèm `series` theo giờ/ngày và `previous` để so sánh với cùng kỳ trước.
 
 ### Giao diện với Tailwind CSS
 

@@ -156,27 +156,94 @@ app.post('/order', async (req, res) => {
   res.status(201).json({ ok: true, order_id: orderId, total_price: order ? Number(order.total_price) : null });
 });
 
+// ----- Thống kê theo ngày / tuần / tháng (giờ Việt Nam, UTC+7, không có giờ mùa hè) -----
+const HOUR_MS = 60 * 60 * 1000;
+const DAY_MS = 24 * HOUR_MS;
+const VIETNAM_OFFSET_MS = 7 * HOUR_MS;
+const STATS_RANGES = ['day', 'week', 'month'];
+const MAX_LISTED_ORDERS = 200; // tuần/tháng chỉ trả về 200 đơn mới nhất trong danh sách; tổng số vẫn tính đủ
+
+function vietnamMidnight(year, month, day) {
+  return new Date(Date.UTC(year, month - 1, day) - VIETNAM_OFFSET_MS); // Date.UTC tự xử lý ngày tràn tháng
+}
+function vietnamDateString(date) {
+  const parts = getVietnamDateParts(date);
+  return parts.year + '-' + String(parts.month).padStart(2, '0') + '-' + String(parts.day).padStart(2, '0');
+}
+// Khoảng [start, end) của kỳ chứa ngày (year, month, day). Tuần bắt đầu từ Thứ Hai.
+function statsPeriod(range, year, month, day) {
+  if (range === 'week') {
+    const mondayIndex = (new Date(Date.UTC(year, month - 1, day)).getUTCDay() + 6) % 7;
+    const start = vietnamMidnight(year, month, day - mondayIndex);
+    return { start, end: new Date(start.getTime() + 7 * DAY_MS) };
+  }
+  if (range === 'month') return { start: vietnamMidnight(year, month, 1), end: vietnamMidnight(year, month + 1, 1) };
+  const start = vietnamMidnight(year, month, day);
+  return { start, end: new Date(start.getTime() + DAY_MS) };
+}
+function previousAnchor(range, year, month, day) {
+  if (range === 'week') return [year, month, day - 7];
+  if (range === 'month') return [year, month - 1, 1];
+  return [year, month, day - 1];
+}
+function parseStatsDate(value) {
+  if (value === undefined) return getVietnamDateParts(new Date());
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const [year, month, day] = value.split('-').map(Number);
+  const check = new Date(Date.UTC(year, month - 1, day));
+  if (year < 2020 || year > 2100 || check.getUTCMonth() !== month - 1 || check.getUTCDate() !== day) return null;
+  return { year, month, day };
+}
+// Supabase trả tối đa 1000 dòng mỗi lần, nên đọc theo trang để tháng đông khách vẫn đủ dữ liệu.
+async function fetchOrdersBetween(start, end, columns) {
+  const rows = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await supabase.from('orders').select(columns)
+      .gte('created_at', start.toISOString()).lt('created_at', end.toISOString())
+      .order('created_at', { ascending: false }).order('id', { ascending: false })
+      .range(from, from + 999);
+    if (error) throw error;
+    rows.push(...data);
+    if (data.length < 1000) return rows;
+  }
+}
+function countCups(orders) {
+  return orders.reduce((sum, order) => sum + (order.order_details || []).reduce((cups, detail) => cups + detail.quantity, 0), 0);
+}
+function sumRevenue(orders) {
+  return orders.reduce((sum, order) => sum + Number(order.total_price), 0);
+}
+
+// GET /stats                      → hôm nay (như trước)
+// GET /stats?range=week&date=2026-12-06 → tuần chứa ngày đó; range: day | week | month
 app.get('/stats', async (req, res) => {
-  const today = getVietnamDateParts(new Date());
-  const start = new Date(Date.UTC(today.year, today.month - 1, today.day) - 7 * 60 * 60 * 1000);
-  const end = new Date(start.getTime() + 24 * 60 * 60 * 1000);
-  const date = String(today.year) + '-' + String(today.month).padStart(2, '0') + '-' + String(today.day).padStart(2, '0');
-  const { data: orders, error } = await supabase
-    .from('orders')
-    .select('id,total_price,created_at,order_details(id,product_id,size,quantity,price,products(name))')
-    .gte('created_at', start.toISOString())
-    .lt('created_at', end.toISOString())
-    .order('created_at', { ascending: false });
-  if (error) {
+  const range = req.query.range === undefined ? 'day' : req.query.range;
+  if (!STATS_RANGES.includes(range)) return res.status(400).json({ ok: false, error: 'range phải là day, week hoặc month.' });
+  const anchor = parseStatsDate(req.query.date);
+  if (!anchor) return res.status(400).json({ ok: false, error: 'date phải có dạng YYYY-MM-DD.' });
+
+  const now = new Date();
+  const { start, end } = statsPeriod(range, anchor.year, anchor.month, anchor.day);
+  const isCurrent = now >= start && now < end;
+  const previous = statsPeriod(range, ...previousAnchor(range, anchor.year, anchor.month, anchor.day));
+  // Kỳ đang diễn ra thì so với cùng khoảng thời gian đã trôi qua của kỳ trước (vd: 6 ngày đầu tháng trước).
+  const previousEnd = isCurrent ? new Date(Math.min(previous.start.getTime() + (now - start), previous.end.getTime())) : previous.end;
+
+  let orders;
+  let previousOrders;
+  try {
+    [orders, previousOrders] = await Promise.all([
+      fetchOrdersBetween(start, end, 'id,total_price,created_at,order_details(id,product_id,size,quantity,price,products(name))'),
+      fetchOrdersBetween(previous.start, previousEnd, 'id,total_price,order_details(quantity)'),
+    ]);
+  } catch (error) {
     console.error('Stats query failed:', error.message);
     return res.status(503).json({ ok: false, error: 'Không tải được số liệu.' });
   }
 
   const grouped = new Map();
-  let totalCups = 0;
-  for (const order of orders || []) {
+  for (const order of orders) {
     for (const detail of order.order_details || []) {
-      totalCups += detail.quantity;
       const productName = detail.products ? detail.products.name : 'Sản phẩm đã xóa';
       const key = String(detail.product_id) + ':' + detail.size;
       const item = grouped.get(key) || { product_id: detail.product_id, product_name: productName, size: detail.size, cups: 0, revenue: 0 };
@@ -185,13 +252,42 @@ app.get('/stats', async (req, res) => {
       grouped.set(key, item);
     }
   }
+
+  // Chuỗi theo thời gian: theo giờ (ngày) hoặc theo ngày (tuần, tháng).
+  const bucketMs = range === 'day' ? HOUR_MS : DAY_MS;
+  const series = Array.from({ length: Math.round((end - start) / bucketMs) }, (_, index) => {
+    const bucketStart = new Date(start.getTime() + index * bucketMs);
+    return { start: bucketStart.toISOString(), date: vietnamDateString(bucketStart), hour: range === 'day' ? index : null, orders: 0, cups: 0, revenue: 0 };
+  });
+  for (const order of orders) {
+    const bucket = series[Math.floor((new Date(order.created_at) - start) / bucketMs)];
+    if (!bucket) continue;
+    bucket.orders += 1;
+    bucket.revenue += Number(order.total_price);
+    bucket.cups += countCups([order]);
+  }
+
   res.json({
-    date,
-    total_orders: (orders || []).length,
-    total_cups: totalCups,
-    total_revenue: (orders || []).reduce((sum, order) => sum + Number(order.total_price), 0),
+    date: vietnamDateString(range === 'day' ? start : new Date(Date.UTC(anchor.year, anchor.month - 1, anchor.day))),
+    range,
+    start_date: vietnamDateString(start),
+    end_date: vietnamDateString(new Date(end.getTime() - 1)),
+    is_current: isCurrent,
+    total_orders: orders.length,
+    total_cups: countCups(orders),
+    total_revenue: sumRevenue(orders),
     by_product_size: Array.from(grouped.values()).sort((left, right) => right.cups - left.cups || left.product_name.localeCompare(right.product_name, 'vi')),
-    orders: orders || [],
+    series,
+    previous: {
+      start_date: vietnamDateString(previous.start),
+      end_date: vietnamDateString(new Date(previousEnd.getTime() - 1)),
+      partial: isCurrent,
+      total_orders: previousOrders.length,
+      total_cups: countCups(previousOrders),
+      total_revenue: sumRevenue(previousOrders),
+    },
+    orders: range === 'day' ? orders : orders.slice(0, MAX_LISTED_ORDERS),
+    orders_listed_limit: range === 'day' ? null : MAX_LISTED_ORDERS,
   });
 });
 
